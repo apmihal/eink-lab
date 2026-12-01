@@ -43,12 +43,29 @@ def main():
             epd.init()
             epd.Clear(0xFF)
 
-        response = requests.get(
-            'https://wttr.in/stl', 
-            params={"format": "j1"}
-        )
+        requestError = False
 
-        weather = response.json()
+        try:
+            response = requests.get(
+                #THIS URL IS BOTCHED FOR TESTING PURPOSES
+                'https://w.in/stl', 
+                params={"format": "j1"}
+            )
+            weather = response.json()
+
+        except:
+            requestError = True
+            print(time.strftime("%H:%M", time.localtime()) + 
+                ": trouble requesting weather data")
+            if not weather:
+                epd.init()
+                epd.Clear(0xFF)
+                print("No existing weather data. Stopping program.")
+                print("Screen cleared. Sleeping.")
+                epd.sleep()
+                print('Exiting')
+                sys.exit()                
+
 
         image = Image.new('1', (epd_height, epd_width), 255)
         draw = ImageDraw.Draw(image)
@@ -107,13 +124,22 @@ def main():
         #     anchor="lm")
 
         # last update time
-        draw.text(
-            (80, 117),
-            time.strftime("%H:%M", time.localtime()),
-            font=text_font,
-            fill=0,
-            anchor="lb"
-        )
+        if requestError:
+            draw.text(
+                (80, 117),
+                "ERROR",
+                font=text_font,
+                fill=0,
+                anchor="lb"
+            )
+        else:
+            draw.text(
+                (80, 117),
+                time.strftime("%H:%M", time.localtime()),
+                font=text_font,
+                fill=0,
+                anchor="lb"
+            )
     
         # finds the highest percent chance of rain for the day
         biggest_chance = 0
