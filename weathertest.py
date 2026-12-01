@@ -33,6 +33,8 @@ temp_mid = ImageFont.truetype('/usr/share/fonts/truetype/agenia/Agenia-Bold.ttf'
 temp_big = ImageFont.truetype('/usr/share/fonts/truetype/agenia/Agenia-Bold.ttf', 90)
 text_font = ImageFont.truetype('/usr/share/fonts/truetype/hack/Hack-Regular.ttf', 20)
 
+weather = None
+
 def main():
 
     # not sure why it wouldn't let update be a global variable, but dev is fine
@@ -48,7 +50,7 @@ def main():
         try:
             response = requests.get(
                 #THIS URL IS BOTCHED FOR TESTING PURPOSES
-                'https://w.in/stl', 
+                'https://wtt.in/stl', 
                 params={"format": "j1"}
             )
             weather = response.json()
@@ -57,7 +59,7 @@ def main():
             requestError = True
             print(time.strftime("%H:%M", time.localtime()) + 
                 ": trouble requesting weather data")
-            if not weather:
+            if weather is None:
                 epd.init()
                 epd.Clear(0xFF)
                 print("No existing weather data. Stopping program.")
