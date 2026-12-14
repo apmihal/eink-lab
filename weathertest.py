@@ -70,13 +70,13 @@ def main():
                 epd.display(epd.getbuffer(image))
                 epd.sleep()
                 time.sleep(60)
-                print(time.strftime("%H:%M", time.localtime()) + 
+                print(time.strftime("%m/%d/%Y %H:%M:%S", time.localtime()) + 
                     ": Retrying request in 60s.")
 
         else:
 
-            print(time.strftime("%H:%M", time.localtime()) +
-                ": Weather update")
+            print("Weather update: ") 
+            print(time.strftime("%H:%M %m/%d/%Y", time.localtime()))
         
             image = Image.new('1', (epd_height, epd_width), 255)
             draw = ImageDraw.Draw(image)
@@ -157,33 +157,48 @@ def main():
                     fill=0,
                     anchor="lb"
                 )
-        
-            # finds the highest percent chance of rain for the day
-            biggest_chance = 0
+                    
+            chance_pcip = 0
+            pcip_condition = "RAIN"
+            chance_snow = last_good["weather"][0]["hourly"][hour_index()]["chanceofsnow"]
+            chance_rain = last_good["weather"][0]["hourly"][hour_index()]["chanceofrain"]
 
-            for hour in range(0, len(last_good["weather"][0]["hourly"])):
-                chance = last_good["weather"][0]["hourly"][hour]["chanceofrain"]
+            if chance_rain >= chance_snow:
+
+                chance_pcip = chance_rain 
                 
-                if int(chance) > biggest_chance:
-                    biggest_chance = int(chance)
+                # "RAIN"
+                draw.text(
+                    (5, 74), 
+                    "RAIN", 
+                    font=text_font, 
+                    fill=0
+                )
 
-            # "RAIN"
-            draw.text(
-                (5, 74), 
-                "RAIN", 
-                font=text_font, 
-                fill=0
-            )
+            else:
 
-            # rain chance percent
+                chance_pcip = chance_snow
+                pcip_condition = "SNOW"
+
+                # "SNOW"
+                draw.text(
+                    (5, 74), 
+                    "SNOW", 
+                    font=text_font, 
+                    fill=0
+                )
+
+            # pcip chance percent
             draw.text(
                 (30, 117), 
-                str(biggest_chance) + "%", 
+                str(chance_pcip) + "%", 
                 font=text_font, 
                 fill=0, 
                 anchor="mb"
             )
-            print("Precip chance: " + str(biggest_chance) + "%")
+            print("Precip chance: " + 
+                pcip_condition + " " +
+                str(chance_pcip) + "%")
 
             if dev:
                 image.show()
@@ -205,11 +220,14 @@ def fetch_weather():
         return response.json()            
         
     except:
-        print(time.strftime("%H:%M", time.localtime()) + 
+        print(time.strftime("%m/%d/%Y %H:%M:%S", time.localtime()) + 
             " ALERT: Couldn't fetch weather data.")
         return None
 
-        
+# finds the index for wttr's 3hr forecast intervals based on current time
+def hour_index():
+    hour = time.localtime()[3]
+    return int((hour - (hour % 3)) / 3)
 
 def SignalHandler_SIGINT(SignalNumber, Frame):
     epd.init()
