@@ -70,8 +70,13 @@ def main():
                 epd.display(epd.getbuffer(image))
                 epd.sleep()
                 time.sleep(60)
+                print(time.strftime("%H:%M", time.localtime()) + 
+                    ": Retrying request in 60s.")
 
         else:
+
+            print(time.strftime("%H:%M", time.localtime()) +
+                ": Weather update")
         
             image = Image.new('1', (epd_height, epd_width), 255)
             draw = ImageDraw.Draw(image)
@@ -84,6 +89,8 @@ def main():
                 fill=0, 
                 anchor="mt"
             )
+            print("Current temp: " + 
+                last_good["current_condition"][0]["temp_F"] + "°")
 
             # max temp
             draw.text(
@@ -93,6 +100,8 @@ def main():
                 fill=0, 
                 anchor="rt"
             )
+            print("Max temp: " + 
+                last_good["weather"][0]["maxtempF"] + "°")
 
             # min temp
             draw.text(
@@ -102,6 +111,8 @@ def main():
                 fill=0, 
                 anchor="rb"
             )
+            print("Min temp: " + 
+                last_good["weather"][0]["mintempF"] + "°")
 
             # "HI | LO"
             draw.text(
@@ -172,6 +183,7 @@ def main():
                 fill=0, 
                 anchor="mb"
             )
+            print("Precip chance: " + str(biggest_chance) + "%")
 
             if dev:
                 image.show()
@@ -193,7 +205,8 @@ def fetch_weather():
         return response.json()            
         
     except:
-        print("trouble fetching weather data")
+        print(time.strftime("%H:%M", time.localtime()) + 
+            " ALERT: Couldn't fetch weather data.")
         return None
 
         
