@@ -1,0 +1,23 @@
+weather request
+
+init image/draw
+
+draw each element
+
+display image
+
+partial refresh:
+
+    send image to base image (epd.displayPartBaseImage(to_buf(image)))
+    loop: loop for 30 minutes:
+        draw white rectangle to cover up previous time
+        draw time
+        epd.displayPartial(to_buf(image))
+        if 10 loops since last full refresh:
+            epd.init()
+            epd.Clear(0xFF)
+            epd.displayPartBaseImage(to_buf(image))
+        time.sleep(60)
+
+
+restart at step 1 every 30 mins
